@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aaashuoshuoshuo-hash.github.io/billcraft/sitemap.xml

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171715'/%3E%3Cpath d='M11 8h7l5 5v11a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' fill='none' stroke='%23fafaf7' stroke-width='2'/%3E%3Cpath d='M13 16h6M13 20h4' stroke='%23fafaf7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>账单工坊 BillCraft — 免费双语专业报价单与发票生成器 (PDF导出)</title>
+  <meta name="description" content="几秒钟生成排版克制、专业可打印的 A4 报价单、发票与收据。支持中英双语、多币种 (USD/JPY/CNY/EUR/GBP/HKD)、税率折扣计算、客户库保存与本地隐私处理，无需注册。" />
+  <meta name="keywords" content="发票生成器, 报价单模板, 自由职业者账单, invoice generator, quote generator, PDF invoice, 双语发票" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="账单工坊 BillCraft — 专业双语报价单与发票生成器" />
+  <meta property="og:description" content="无需注册，100% 浏览器本地运行。实时预览 A4 排版，一键导出干净 PDF，支持多币种与中英双语切换。" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BillCraft — Clean Bilingual Invoice & Quote Studio" />
+  <meta name="twitter:description" content="Create crisp, print-ready A4 invoices and quotes in seconds. 100% local & private." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Structured Data (SEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "BillCraft 账单工坊",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "description": "Free bilingual invoice and quote generator with instant A4 PDF export, multi-currency support, and 100% local browser storage.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">
+            <span id="ui-brand-name">账单工坊</span>
+            <span class="pro-badge-inline" id="pro-status-badge" hidden>PRO</span>
+          </span>
+          <span class="brand-tag" id="ui-brand-tag">本地隐私 · 无需注册</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="Language switch">
+          <button type="button" id="lang-zh" class="is-active">中文</button>
+          <button type="button" id="lang-en">EN</button>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-sm hide-sm" id="btn-open-history">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+          <span data-i18n="navHistory">账单记录</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-sm hide-sm" id="btn-open-clients">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span data-i18n="navLibrary">客户/项目库</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-open-pro">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="ui-pro-btn" data-i18n="navUpgrade">升级 Pro</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm" id="btn-top-print">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="navExportPdf">导出 PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Compact Hero Strip -->
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <h1 data-i18n="heroTitle">几秒做出让客户秒付的专业报价单与发票</h1>
+        <p data-i18n="heroSubtitle">无需注册登录，所有账单数据仅保存在你的浏览器本地。支持多币种、税率折扣与一键导出纯净 A4 PDF。</p>
+      </div>
+      <div class="hero-meta">
+        <span class="hero-meta-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-i18n="metaLocal">100% 本地隐私</span>
+        </span>
+        <span class="hero-meta-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-i18n="metaCurrencies">6 种常用币种</span>
+        </span>
+        <span class="hero-meta-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span data-i18n="metaA4">A4 印刷级排版</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Mobile Editor/Preview Switch -->
+    <div class="mobile-tabs" id="mobile-tabs">
+      <div class="segmented" role="tablist">
+        <button type="button" role="tab" id="tab-mobile-editor" class="is-active" data-i18n="tabEditor">编辑账单</button>
+        <button type="button" role="tab" id="tab-mobile-preview" data-i18n="tabPreview">实时预览</button>
+      </div>
+    </div>
+
+    <!-- Split Workspace -->
+    <section class="workspace" id="workspace" data-mobile-view="editor">
+      <!-- Left: Editor Form Panel -->
+      <aside class="editor-panel" aria-label="Invoice Editor">
+        <div class="editor-toolbar">
+          <div class="editor-toolbar-left">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-save-record">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span data-i18n="btnSave">保存记录</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-new-doc" data-i18n="btnNew">新建空白</button>
+          </div>
+          <div class="editor-toolbar-right">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-mobile-history" data-i18n="navHistoryShort">记录</button>
+            <span class="save-indicator">
+              <span class="save-dot" aria-hidden="true"></span>
+              <span id="ui-autosave" data-i18n="autoSaved">已自动保存</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="editor-body">
+          <!-- Section 1: Document Info -->
+          <div class="form-section">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="secDocMeta">单据信息</h2>
+              <div class="status-row" id="status-picker" role="group" aria-label="Document status">
+                <button type="button" class="status-chip" data-status="draft" data-i18n="statusDraft">草稿</button>
+                <button type="button" class="status-chip" data-status="sent" data-i18n="statusSent">已发送</button>
+                <button type="button" class="status-chip" data-status="paid" data-i18n="statusPaid">已收款</button>
+                <button type="button" class="status-chip" data-status="overdue" data-i18n="statusOverdue">已逾期</button>
+              </div>
+            </div>
+
+            <div class="field-grid-3">
+              <div class="field">
+                <label for="doc-type-select" data-i18n="lblDocType">单据类型</label>
+                <select id="doc-type-select" class="select">
+                  <option value="invoice" data-i18n="optInvoice">发票 INVOICE</option>
+                  <option value="quote" data-i18n="optQuote">报价单 QUOTE</option>
+                  <option value="receipt" data-i18n="optReceipt">收据 RECEIPT</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="doc-number-input" data-i18n="lblDocNumber">编号</label>
+                <input id="doc-number-input" type="text" class="input mono" placeholder="INV-2026-001" />
+              </div>
+              <div class="field">
+                <label for="doc-currency-select" data-i18n="lblCurrency">币种</label>
+                <select id="doc-currency-select" class="select">
+                  <option value="CNY">CNY (¥)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="JPY">JPY (¥)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="HKD">HKD (HK$)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="doc-issue-date" data-i18n="lblIssueDate">开具日期</label>
+                <input id="doc-issue-date" type="date" class="input" />
+              </div>
+              <div class="field">
+                <label for="doc-due-date" data-i18n="lblDueDate">到期日期 / 有效期</label>
+                <input id="doc-due-date" type="date" class="input" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: From (Sender) -->
+          <div class="form-section">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="secFrom">收款方（你）</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-save-sender-default" data-i18n="btnSetDefault">设为默认</button>
+            </div>
+
+            <div class="logo-uploader">
+              <div class="logo-thumb" id="logo-preview-box">LOGO</div>
+              <div class="logo-uploader-controls">
+                <div class="logo-uploader-btns">
+                  <label for="logo-file-input" class="btn btn-secondary btn-sm" id="btn-upload-logo-label" data-i18n="btnUploadLogo">上传 Logo</label>
+                  <input id="logo-file-input" type="file" accept="image/*" class="sr-only" />
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-remove-logo" hidden data-i18n="btnRemoveLogo">移除</button>
+                </div>
+                <span class="hint" data-i18n="logoHint">建议 PNG/SVG 透明底，仅保存在本地浏览器</span>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="sender-name" data-i18n="lblSenderName">公司 / 个人姓名</label>
+                <input id="sender-name" type="text" class="input" />
+              </div>
+              <div class="field">
+                <label for="sender-email" data-i18n="lblEmail">邮箱</label>
+                <input id="sender-email" type="email" class="input" />
+              </div>
+              <div class="field field-full">
+                <label for="sender-details" data-i18n="lblSenderDetails">地址、电话、税号等（换行显示）</label>
+                <textarea id="sender-details" class="textarea" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: To (Client) -->
+          <div class="form-section">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="secTo">付款方（客户）</h2>
+              <div class="section-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-pick-client" data-i18n="btnPickClient">选择客户</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-save-client" data-i18n="btnSaveClient">存入客户库</button>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="client-name" data-i18n="lblClientName">客户名称 / 公司</label>
+                <input id="client-name" type="text" class="input" />
+              </div>
+              <div class="field">
+                <label for="client-email" data-i18n="lblEmail">邮箱</label>
+                <input id="client-email" type="email" class="input" />
+              </div>
+              <div class="field field-full">
+                <label for="client-details" data-i18n="lblClientDetails">联系人、地址、税号等（换行显示）</label>
+                <textarea id="client-details" class="textarea" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Line Items -->
+          <div class="form-section">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="secItems">费用明细</h2>
+              <div class="section-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-pick-preset" data-i18n="btnInsertPreset">插入常用项</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span data-i18n="btnAddItem">添加一行</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="items-list" id="items-editor-list"></div>
+          </div>
+
+          <!-- Section 5: Tax, Discount & Deposit -->
+          <div class="form-section">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="secAdjustments">折扣、税费与定金</h2>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="discount-value" data-i18n="lblDiscount">折扣</label>
+                <div class="input-prefix-wrap">
+                  <input id="discount-value" type="number" min="0" step="any" class="tabular" />
+                  <select id="discount-type" class="input-suffix-select" aria-label="Discount type">
+                    <option value="percent">%</option>
+                    <option value="fixed" id="discount-fixed-opt">¥</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="tax-rate" data-i18n="lblTaxRate">税率 (%)</label>
+                <input id="tax-rate" type="number" min="0" max="100" step="any" class="input tabular" />
+              </div>
+              <div class="field">
+                <label for="tax-label" data-i18n="lblTaxLabel">税项名称（如 增值税 / 消費税込 / VAT）</label>
+                <input id="tax-label" type="text" class="input" placeholder="Tax / VAT" />
+              </div>
+              <div class="field">
+                <label for="deposit-paid" data-i18n="lblDeposit">已收定金 / 预付款</label>
+                <input id="deposit-paid" type="number" min="0" step="any" class="input tabular" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 6: Notes & Payment Info -->
+          <div class="form-section">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="secNotes">付款方式与备注</h2>
+            </div>
+            <div class="field">
+              <label for="payment-info" data-i18n="lblPaymentInfo">收款账户 / 付款链接说明</label>
+              <textarea id="payment-info" class="textarea" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="doc-notes" data-i18n="lblNotes">条款 / 致谢备注</label>
+              <textarea id="doc-notes" class="textarea" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label for="signature-name" data-i18n="lblSignature">签字 / 落款（留空则隐藏）</label>
+              <input id="signature-name" type="text" class="input" placeholder="e.g. Alex Chen" />
+            </div>
+          </div>
+
+          <!-- Section 7: Template & Accent Style -->
+          <div class="form-section">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="secStyle">版式与配色</h2>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-secondary);cursor:pointer;">
+                <input type="checkbox" id="toggle-watermark" checked />
+                <span data-i18n="lblShowBranding">底部品牌水印</span>
+              </label>
+            </div>
+
+            <div class="template-grid" id="template-picker">
+              <button type="button" class="template-card is-active" data-template="classic">
+                <div class="template-mini">
+                  <div class="template-mini-bar"></div>
+                  <div class="template-mini-lines"><span></span><span></span></div>
+                </div>
+                <span class="template-name">
+                  <span data-i18n="tplClassic">经典账本</span>
+                </span>
+              </button>
+
+              <button type="button" class="template-card" data-template="editorial">
+                <div class="template-mini is-editorial">
+                  <div class="template-mini-bar"></div>
+                  <div class="template-mini-lines"><span></span><span></span></div>
+                </div>
+                <span class="template-name">
+                  <span data-i18n="tplEditorial">衬线画刊</span>
+                  <span class="lock-tag" data-pro-lock>PRO</span>
+                </span>
+              </button>
+
+              <button type="button" class="template-card" data-template="minimal">
+                <div class="template-mini is-minimal">
+                  <div class="template-mini-bar"></div>
+                  <div class="template-mini-lines"><span></span><span></span></div>
+                </div>
+                <span class="template-name">
+                  <span data-i18n="tplMinimal">极简等宽</span>
+                  <span class="lock-tag" data-pro-lock>PRO</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lblAccentColor">主题墨色</label>
+              <div class="swatch-row" id="accent-picker">
+                <button type="button" class="swatch is-active" data-color="#171715" data-soft="#F3F2EE" aria-label="Charcoal"><span class="swatch-fill" style="background:#171715"></span></button>
+                <button type="button" class="swatch" data-color="#14533C" data-soft="#E9F2EE" aria-label="Forest"><span class="swatch-fill" style="background:#14533C"></span></button>
+                <button type="button" class="swatch" data-color="#1D3A5F" data-soft="#EBF1F8" aria-label="Navy"><span class="swatch-fill" style="background:#1D3A5F"></span></button>
+                <button type="button" class="swatch" data-color="#8C3B2B" data-soft="#F7ECE9" aria-label="Terracotta"><span class="swatch-fill" style="background:#8C3B2B"></span></button>
+                <button type="button" class="swatch" data-color="#3F3F46" data-soft="#F4F4F5" aria-label="Graphite"><span class="swatch-fill" style="background:#3F3F46"></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Live Sticky A4 Preview Stage -->
+      <div class="preview-stage" aria-label="Invoice Preview">
+        <div class="preview-bar">
+          <div class="preview-bar-left">
+            <span class="hint" id="ui-preview-label" style="font-weight:600;color:var(--ink-secondary);" data-i18n="previewLabel">A4 实时预览</span>
+            <select id="doc-lang-select" class="select" style="width:auto;padding:4px 8px;font-size:12px;" aria-label="Invoice document language">
+              <option value="same" data-i18n="optDocLangSame">单据跟随界面语言</option>
+              <option value="zh">单据：中文</option>
+              <option value="en">Doc: English</option>
+              <option value="bilingual">双语 Bilingual</option>
+            </select>
+          </div>
+          <div class="preview-bar-right">
+            <select id="zoom-select" class="select" style="width:auto;padding:4px 8px;font-size:12px;" aria-label="Preview zoom">
+              <option value="1">100%</option>
+              <option value="0.9">90%</option>
+              <option value="0.8">80%</option>
+              <option value="0.7">70%</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-summary" data-i18n="btnCopyText">复制摘要</button>
+            <button type="button" class="btn btn-ink btn-sm" id="btn-print-pdf">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-i18n="btnPrintPdf">打印 / 存为 PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-viewport">
+          <div class="paper-scaler" id="paper-scaler">
+            <article class="invoice-paper tpl-classic" id="invoice-paper" aria-label="Printable Invoice Sheet">
+              <!-- Populated dynamically by app.js -->
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Below-the-Fold: Value Props -->
+    <section class="marketing-band" id="features">
+      <div class="band-inner">
+        <div class="band-head">
+          <h2 data-i18n="featHeading">专为自由职业者、独立开发者与小型工作室打造</h2>
+          <p data-i18n="featSub">抛弃难调的 Word 表格和收费昂贵的 SaaS 订阅，把精力留给真正赚钱的交付工作。</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3 data-i18n="f1Title">零上传，绝对隐私</h3>
+            <p data-i18n="f1Desc">客户资料、报价金额与银行信息全部保存在你的本地浏览器中，不经过任何第三方服务器。</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h3 data-i18n="f2Title">跨境接单双语切换</h3>
+            <p data-i18n="f2Desc">一键输出纯中文、纯英文或中英双语单据，原生适配 CNY / USD / JPY / EUR / GBP / HKD。</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3 data-i18n="f3Title">精确 A4 打印级 PDF</h3>
+            <p data-i18n="f3Desc">内置专门调校的印刷样式表与等宽数字对齐，导出 PDF 时自动隐藏界面按钮，零错位。</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </div>
+            <h3 data-i18n="f4Title">复用客户与项目库</h3>
+            <p data-i18n="f4Desc">老客户与高频服务项一键填入，下次开票 10 秒完成，还能追踪草稿、已发送、已收款状态。</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </div>
+            <h3 data-i18n="f5Title">定金与税率自动算</h3>
+            <p data-i18n="f5Desc">支持百分比/固定金额折扣、自定义税种标签（VAT/消費税/增值税）和已收定金自动扣减尾款。</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h3 data-i18n="f6Title">数据随时带走</h3>
+            <p data-i18n="f6Desc">支持导出 CSV 账单汇总表与 JSON 全量备份，不受平台绑定，换电脑也能一键恢复。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="marketing-band is-tinted" id="pricing">
+      <div class="band-inner">
+        <div class="band-head">
+          <h2 data-i18n="priceHeading">一次买断，拒绝无休止的月度订阅</h2>
+          <p data-i18n="priceSub">免费版已经能搞定日常开票；需要去水印、多模板和高效复用的专业人士可升级 Pro。</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div class="price-card-top">
+              <span class="price-tier" data-i18n="tierFree">免费版 Free</span>
+            </div>
+            <div class="price-amount">
+              <span class="price-num tabular" id="price-free-val">¥0</span>
+              <span class="price-period" data-i18n="periodForever">永久免费</span>
+            </div>
+            <ul class="price-list">
+              <li><span class="check-icon">✓</span><span data-i18n="freeF1">无限量制作报价单 / 发票 / 收据</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="freeF2">经典账本 A4 模板与 PDF 导出</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="freeF3">中英双语切换与 6 种常用货币</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="freeF4">折扣、税率与已收定金自动计算</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="freeF5">自定义上传品牌 Logo</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="freeF6">最多保存 5 条本地账单记录（含底部品牌标识）</span></li>
+            </ul>
+            <a href="#top" class="btn btn-secondary btn-lg" data-i18n="ctaFree">继续免费使用</a>
+          </div>
+
+          <div class="price-card is-featured">
+            <div class="price-card-top">
+              <span class="price-tier" data-i18n="tierPro">专业买断版 Pro</span>
+              <span class="price-tag" data-i18n="tagBestValue">早鸟特惠</span>
+            </div>
+            <div class="price-amount">
+              <span class="price-num tabular" id="price-pro-val">¥29</span>
+              <span class="price-strike tabular" id="price-pro-strike">¥59</span>
+              <span class="price-period" data-i18n="periodOnce">一次买断</span>
+            </div>
+            <ul class="price-list">
+              <li><span class="check-icon">✓</span><span data-i18n="proF1">包含免费版全部功能</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="proF2"><strong>一键移除底部品牌水印</strong>，更显专业</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="proF3">解锁全部 3 套版式（衬线画刊 / 极简等宽）</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="proF4">解锁全部品牌主题墨色</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="proF5">无限账单记录、客户库与常用项目预设</span></li>
+              <li><span class="check-icon">✓</span><span data-i18n="proF6">CSV 财务汇总导出 & JSON 全量备份恢复</span></li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-lg" id="btn-pricing-upgrade" data-i18n="ctaPro">解锁 Pro 买断版</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="marketing-band" id="faq">
+      <div class="band-inner">
+        <div class="band-head">
+          <h2 data-i18n="faqHeading">常见问题</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary data-i18n="faq1Q">我的客户数据和金额会上传到云端吗？</summary>
+            <p data-i18n="faq1A">不会。账单工坊是纯前端工具，所有输入内容、Logo 和历史记录都只存储在你当前浏览器的 localStorage 中。你也可以随时导出 JSON 备份。</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq2Q">如何导出最清晰的 A4 PDF 发票？</summary>
+            <p data-i18n="faq2A">点击右上角“导出 PDF”，在浏览器打印对话框中将目标打印机设为“另存为 PDF”，纸张尺寸选择 A4，并取消勾选“页眉和页脚”即可得到零边距印刷级 PDF。</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq3Q">生成的发票能替代税务局开具的正规增值税发票吗？</summary>
+            <p data-i18n="faq3A">本工具生成的是商业对账单、报价单、收据以及跨境自由职业常用的 Commercial Invoice（形式发票），适合向客户请款与记账；如需中国大陆税务发票，请使用电子税务局官方系统。</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq4Q">更换电脑或浏览器后，Pro 授权还能用吗？</summary>
+            <p data-i18n="faq4A">可以。购买后获得的授权码可在你自己的设备上重复激活使用，同时通过 JSON 导入即可迁移历史账单与客户库。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span id="ui-footer-copy">© 2026 账单工坊 BillCraft. 100% 本地运行。</span>
+      <div class="footer-links">
+        <a href="#top" data-i18n="footerTool">发票工具</a>
+        <a href="#pricing" data-i18n="footerPricing">价格</a>
+        <a href="#faq" data-i18n="footerFaq">常见问题</a>
+        <a href="#" id="footer-contact">联系支持</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Drawer: Invoice History -->
+  <div class="modal-backdrop is-drawer" id="modal-history" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="drawer">
+      <div class="modal-head">
+        <h2 id="history-title" data-i18n="historyTitle">账单记录</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="modal-history" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-strip" id="history-stats"></div>
+
+        <input type="search" id="history-search" class="input" data-i18n-placeholder="searchHistoryPh" placeholder="搜索编号或客户名称..." />
+
+        <div class="record-list" id="history-list"></div>
+      </div>
+      <div class="modal-foot">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" data-i18n="btnExportCsv">导出 CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json" data-i18n="btnExportJson">备份 JSON</button>
+          <label for="import-json-input" class="btn btn-ghost btn-sm" data-i18n="btnImportJson">导入备份</label>
+          <input id="import-json-input" type="file" accept="application/json" class="sr-only" />
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-close="modal-history" data-i18n="btnDone">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer: Clients & Item Presets Library -->
+  <div class="modal-backdrop is-drawer" id="modal-library" role="dialog" aria-modal="true" aria-labelledby="library-title">
+    <div class="drawer">
+      <div class="modal-head">
+        <h2 id="library-title" data-i18n="libraryTitle">客户与常用项目库</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="modal-library" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="segmented" style="width:100%;">
+          <button type="button" id="lib-tab-clients" class="is-active" style="flex:1;" data-i18n="tabClients">客户库</button>
+          <button type="button" id="lib-tab-items" style="flex:1;" data-i18n="tabItems">常用项目</button>
+        </div>
+
+        <div id="lib-clients-pane" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="hint" data-i18n="clientLibHint">点击“填入”即可自动填充当前账单付款方</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-save-current-client" data-i18n="btnSaveCurrentClient">保存当前客户</button>
+          </div>
+          <div class="record-list" id="clients-list"></div>
+        </div>
+
+        <div id="lib-items-pane" hidden style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field-grid" style="background:var(--bg-canvas);padding:12px;border-radius:var(--r-sm);border:1px solid var(--border-subtle);">
+            <div class="field field-full">
+              <label for="preset-name-input" data-i18n="lblPresetName">服务/商品名称</label>
+              <input id="preset-name-input" type="text" class="input" placeholder="e.g. UI/UX 设计咨询" />
+            </div>
+            <div class="field">
+              <label for="preset-rate-input" data-i18n="lblPresetRate">默认单价</label>
+              <input id="preset-rate-input" type="number" min="0" step="any" class="input tabular" placeholder="1500" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-add-preset" style="width:100%;" data-i18n="btnAddPreset">添加到常用库</button>
+            </div>
+          </div>
+          <div class="record-list" id="presets-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Pro Upgrade / License Activation -->
+  <div class="modal-backdrop" id="modal-pro" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="pro-modal-title" data-i18n="proModalTitle">升级账单工坊 Pro</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="modal-pro" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pro-callout">
+          <div>
+            <div style="font-weight:700;font-size:15px;" data-i18n="proCalloutTitle">一次性买断，终身使用</div>
+            <div class="hint" data-i18n="proCalloutSub">去水印 · 全部 3 套模板 · 无限客户与记录 · CSV/JSON 导出</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="tabular" style="font-size:24px;font-weight:750;line-height:1;" id="modal-pro-price">¥29</div>
+            <div class="hint tabular" style="text-decoration:line-through;" id="modal-pro-strike">¥59</div>
+          </div>
+        </div>
+
+        <div id="pro-checkout-area" style="display:flex;flex-direction:column;gap:8px;">
+          <a href="https://afdian.com/item/fe8bf29e044611f2aece52540083324c" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg" id="btn-buy-pro-cn" style="width:100%;display:none;" data-i18n="btnBuyCn">前往爱发电购买（¥29 永久买断）</a>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ink btn-lg" id="btn-buy-pro-global" style="width:100%;display:none;" data-i18n="btnBuyGlobal">Checkout (International)</a>
+          <span class="hint" id="pro-delivery-note" style="text-align:center;"></span>
+          <div class="demo-notice" id="pro-demo-notice">
+            <!-- Dynamically populated when checkout URLs are not yet configured in config.js -->
+          </div>
+        </div>
+
+        <div class="pro-divider" data-i18n="orActivateKey">或输入授权码激活</div>
+
+        <div class="field">
+          <label for="license-key-input" data-i18n="lblLicenseKey">Pro 授权码</label>
+          <div style="display:flex;gap:8px;">
+            <input id="license-key-input" type="text" class="input mono" placeholder="BC-PRO-XXXX-XXXX" />
+            <button type="button" class="btn btn-ink" id="btn-activate-key" data-i18n="btnActivate">激活</button>
+          </div>
+          <span class="hint" id="license-feedback"></span>
+        </div>
+
+        <div id="pro-active-box" hidden style="padding:12px;border-radius:var(--r-sm);background:var(--success-soft);border:1px solid #ABEFC6;color:var(--success);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span data-i18n="proActiveMsg">Pro 授权已激活，所有高级功能已解锁。</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-deactivate-pro" data-i18n="btnDeactivate">退出授权</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
